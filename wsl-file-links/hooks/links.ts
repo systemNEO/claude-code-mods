@@ -3,9 +3,13 @@ const LINUX_PATH = /(?<![\w:/.\]])(\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/
 /** UNC paths into WSL as Windows shows them: \\wsl.localhost\Distro\... or \\wsl$\Distro\... */
 const UNC_PATH = /(\\\\wsl(?:\.localhost|\$)\\[^\s`'"()<>[\]]+)/g
 /** An inline code span holding nothing but such a path loses its backticks, so the link can be drawn. */
-const CODE_SPAN_WITH_PATH = /`((?:\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/|\\\\wsl(?:\.localhost|\$)\\)[^`\s]+)`/g
+/** Windows drive paths: C:\Users\... or C:/Users/..., a single drive letter that is not the end of a word or address. */
+const WINDOWS_PATH = /(?<![\w:/.\]\\])([A-Za-z]:[\\/][^\s`'"()<>[\]]+)/g
+const CODE_SPAN_WITH_PATH = /`((?:\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/|\\\\wsl(?:\.localhost|\$)\\|[A-Za-z]:[\\/])[^`\s]+)`/g
 /** A Markdown link whose target is an absolute Linux path: the text stays, the target becomes file://. */
 const LINK_TO_LINUX_PATH = /^\[([^\]]*)\]\((\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/[^)\s]+)\)$/
+/** A Markdown link whose target is a Windows drive path. */
+const LINK_TO_WINDOWS_PATH = /^\[([^\]]*)\]\(([A-Za-z]:[\\/][^)\s]+)\)$/
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/([a-z])(\/.*)?$/
 const FENCE = /^\s*(```|~~~)/
@@ -30,6 +34,12 @@ function uncToUrl(unc: string): string {
   return `file:${unc.replace(/\\/g, '/').replace(/^\/\//, '////').split('/').map((s, i) => (i < 4 ? s : encodeURIComponent(s))).join('/')}`
 }
 
+/** The file:// address of a Windows drive path, C:\Users\you or C:/Users/you. */
+export function windowsUrlOf(windowsPath: string): string {
+  const rest = windowsPath.slice(2).replace(/\\/g, '/')
+  return `file:///${windowsPath[0].toUpperCase()}:${encodedPath(rest)}`
+}
+
 function splitTrailing(text: string): [string, string] {
   const trailing = TRAILING_PUNCTUATION.exec(text)?.[0] ?? ''
   return [text.slice(0, text.length - trailing.length), trailing]
@@ -41,7 +51,9 @@ function linkLine(line: string, distro: string): string {
   return parts
     .map((part, index) => {
       if (index % 2 === 1) {
-        return part.replace(LINK_TO_LINUX_PATH, (_, text, path) => `[${text}](${fileUrlOf(path, distro)})`)
+        return part
+          .replace(LINK_TO_LINUX_PATH, (_, text, path) => `[${text}](${fileUrlOf(path, distro)})`)
+          .replace(LINK_TO_WINDOWS_PATH, (_, text, path) => `[${text}](${windowsUrlOf(path)})`)
       }
       return part
         .replace(LINUX_PATH, match => {
@@ -51,6 +63,10 @@ function linkLine(line: string, distro: string): string {
         .replace(UNC_PATH, match => {
           const [path, trailing] = splitTrailing(match)
           return `[${path}](${uncToUrl(path)})${trailing}`
+        })
+        .replace(WINDOWS_PATH, match => {
+          const [path, trailing] = splitTrailing(match)
+          return `[${path}](${windowsUrlOf(path)})${trailing}`
         })
     })
     .join('')

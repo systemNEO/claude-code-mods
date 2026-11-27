@@ -1,5 +1,28 @@
 import { expect, test } from 'claude-code/testing'
-import { fileUrlOf, withFileLinks } from '../hooks/links'
+import { fileUrlOf, windowsUrlOf, withFileLinks } from '../hooks/links'
+
+test('a Windows drive path becomes a link, with backslashes or slashes', () => {
+  expect(windowsUrlOf('c:\\Users\\you\\Übersicht.pdf')).toBe('file:///C:/Users/you/%C3%9Cbersicht.pdf')
+  expect(withFileLinks('- C:\\Users\\you\\Docs\\a_b-c.pdf', 'Ubuntu')).toBe(
+    '- [C:\\Users\\you\\Docs\\a_b-c.pdf](file:///C:/Users/you/Docs/a_b-c.pdf)',
+  )
+  expect(withFileLinks('siehe D:/Videos/x.mp4.', 'Ubuntu')).toBe('siehe [D:/Videos/x.mp4](file:///D:/Videos/x.mp4).')
+  expect(withFileLinks('Ordner C:\\Users\\you\\', 'Ubuntu')).toBe('Ordner [C:\\Users\\you\\](file:///C:/Users/you/)')
+  expect(withFileLinks('`C:\\Users\\you\\x.png`', 'Ubuntu')).toBe('[C:\\Users\\you\\x.png](file:///C:/Users/you/x.png)')
+  expect(withFileLinks('[Bericht](C:\\Users\\you\\x.pdf)', 'Ubuntu')).toBe('[Bericht](file:///C:/Users/you/x.pdf)')
+})
+
+test('a Windows drive path stops at a blank and stays untouched in code and addresses', () => {
+  expect(withFileLinks('C:\\Users\\you\\a b.pdf', 'Ubuntu')).toBe('[C:\\Users\\you\\a](file:///C:/Users/you/a) b.pdf')
+  expect(withFileLinks('`dir C:\\Users`', 'Ubuntu')).toBe('`dir C:\\Users`')
+  expect(withFileLinks('```\nC:\\Users\\x\n```', 'Ubuntu')).toBe('```\nC:\\Users\\x\n```')
+  const linked = '[x](file:///C:/Users/you/x.png)'
+  expect(withFileLinks(linked, 'Ubuntu')).toBe(linked)
+  expect(withFileLinks('file:///C:/Users/you/x.png', 'Ubuntu')).toBe('file:///C:/Users/you/x.png')
+  expect(withFileLinks('https://example.com/a', 'Ubuntu')).toBe('https://example.com/a')
+  expect(withFileLinks('Verhältnis abc:/x und 10:/2', 'Ubuntu')).toBe('Verhältnis abc:/x und 10:/2')
+  expect(withFileLinks('/mnt/c/Users/you/x.png', 'Ubuntu')).toBe('[/mnt/c/Users/you/x.png](file:///C:/Users/you/x.png)')
+})
 
 test('a path in the scratchpad becomes a link into WSL', () => {
   expect(withFileLinks('Bild: /tmp/a/b c.png', 'Ubuntu')).toBe('Bild: [/tmp/a/b](file://wsl.localhost/Ubuntu/tmp/a/b) c.png')
