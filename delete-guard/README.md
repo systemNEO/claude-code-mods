@@ -412,6 +412,18 @@ their count is not certain (unquoted values with whitespace, `$@`, wildcards).
 An assignment in front of a command (`X=$(…) cmd`) is skipped even when its
 value is unknown.
 
+`$$` and `$(date +FORMAT)` are not known before the command runs, but they are
+always one piece of a file name: they count as `⟨PID⟩` and `⟨Zeit⟩`, so
+`rm -f "$dir/$(date +%s%N)-$$"` is a file in `$dir`. This holds for formats
+made of numeric placeholders (`%Y %m %d %H %M %S %s %N %j %F %T` …) and plain
+characters, with `-u` at most; formats with words, spaces or `/` (`%a`, `%c`,
+`%D`), `-d`, `-r` and a text operator on such a value (`${t:0:4}`, also on a
+`mktemp` name) stay unknown. `bash -n x.sh` only checks the syntax and runs
+nothing (not with `-i` or `+n`). A command that is itself in a variable is
+taken apart as Bash does (`C="rm -rf /x"; $C`), once per value in a `for` loop
+(`for c in a b; do $S/tool_$c …`); the same goes for the arguments of
+`cmd.exe` and `powershell.exe` (`for t in a b; do cmd.exe /c "where $t"`).
+
 Every other command runs as normal.
 
 ## Windows: `\` and the drive root

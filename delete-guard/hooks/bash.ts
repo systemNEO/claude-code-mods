@@ -348,6 +348,15 @@ function parse(toks: Tok[]): Cmd[] {
 
 const MAX_DEPTH = 6
 
+// Platzhalter für Werte, die erst beim Lauf feststehen, aber sicher ein
+// Namensstück ohne `/` sind und nie leer, `.` oder `..` (`$$`, `$(date +%s)`).
+// Wo der Pfad liegt, steht damit fest. Textoperatoren darauf (`${t:0:4}`,
+// `${t//1/x}`) träfen den echten Wert anders: sie bleiben unbekannt, ebenso
+// auf dem `XXX` von mktemp.
+const MARK = '⟨'
+const MARK_END = '⟩'
+const OPAQUE = /⟨|XXX/
+
 /** Alle $(…)/`…` eines Worts als eigene Befehle prüfen. */
 function scanSubs(words: Word[], st: State, run: Run): void {
   for (const w of words)
@@ -356,6 +365,8 @@ function scanSubs(words: Word[], st: State, run: Run): void {
 
 function lookup(name: string, st: State, ctx: Ctx): Val[] | null {
   if (st.vars.has(name)) return st.vars.get(name) ?? null
+  // `$$`: die Nummer steht nicht fest, wohl aber, dass sie ein Namensstück ohne `/` ist.
+  if (name === '$') return [{ s: `${MARK}PID${MARK_END}`, glob: false }]
   if (name === 'HOME') return ctx.home ? [{ s: ctx.home, glob: false }] : null
   if (name === 'PWD') return st.cwd ? [{ s: st.cwd, glob: false }] : null
   if (name === 'CLAUDE_PROJECT_DIR') return [{ s: ctx.root, glob: false }]
@@ -454,6 +465,7 @@ function varValue(p: VarPart, st: State, ctx: Ctx): Val[] | null {
     return w ? expand(w, st, ctx) : null
   }
   if (!base) return null
+  if (base.some(x => OPAQUE.test(x.s))) return null
   if (op.k === 'alt') {
     const alt = expand(op.word, st, ctx)
     if (!alt) return null
@@ -671,7 +683,31 @@ function evalSub(src: string, st: State, ctx: Ctx): string | null {
   if (cmds.length === 1 && (n(a) === 'realpath' || n(a) === 'readlink')) return arg(a)
   if (cmds.length === 2 && n(a) === 'cd' && n(b) === 'pwd') return arg(a)
   if (cmds.length === 1 && n(a) === 'mktemp') return mktempPath(words(a).slice(1), st, ctx)
+  if (cmds.length === 1 && n(a) === 'date') return dateStamp(words(a).slice(1), st, ctx)
   return null
+}
+
+/**
+ * `$(date +%s)`, `$(date -u +%Y%m%dT%H%M%SZ)`: der Wert steht erst beim Lauf
+ * fest, aber aus dem Format folgt, dass er ein Namensstück ist: nur Ziffern
+ * aus den Platzhaltern und harmlose Zeichen aus dem Format, mindestens eine
+ * Ziffer, kein `/`, kein Leerraum, kein Glob. Zurück kommt das Format mit
+ * `⟨Zeit⟩` als Platzhalter. Alles andere bleibt unbekannt: Formate mit
+ * Wörtern oder Leerraum (%a, %B, %c, %e, %D, %Z …), `-d`/`-r`/`-f` (bei einem
+ * Fehler ist die Ausgabe leer, und aus `"$d/$(…)"` würde der Ordner selbst).
+ */
+function dateStamp(args: Word[], st: State, ctx: Ctx): string | null {
+  let fmt: string | null = null
+  for (const w of args) {
+    const s = one(w, st, ctx)
+    if (s === null) return null
+    if (s === '-u' || s === '--utc' || s === '--universal') continue
+    if (!s.startsWith('+') || fmt !== null) return null
+    fmt = s.slice(1)
+  }
+  if (fmt === null || !/^(?:[A-Za-z0-9_.:,=@]|(?!^)-|%[-0]?\d*[YymdHMSsNjFTRuVGIC])+$/.test(fmt) || !fmt.includes('%')) return null
+  // Buchstaben aus dem Format bleiben stehen, jeder Platzhalter wird zur Marke.
+  return fmt.replace(/(?:%[-0]?\d*[A-Za-z])+/g, `${MARK}Zeit${MARK_END}`)
 }
 
 /**
@@ -714,6 +750,49 @@ function scriptArgs(words: Word[], st: State, ctx: Ctx): (Val[] | null)[] | unde
     out.push(v)
   }
   return out
+}
+
+/**
+ * Die Fassungen eines Befehlsworts, das sich nicht als ein Wort auswerten
+ * lässt, je als fertige Wörter: eine freie Variable zerfällt an Leerraum
+ * (leer: der Befehl ist das nächste Wort), eine for-Variable hat je Wert eine
+ * Fassung. null, wenn ein Wert unbekannt ist, der Befehlsname selbst ein
+ * Glob wäre oder sich nichts ändert.
+ */
+function headVariants(w: Word, st: State, ctx: Ctx): Word[][] | null {
+  const word = (v: Val): Word => ({ raw: v.s, parts: [{ t: 'lit', v: v.s, q: !v.glob }] })
+  const only = w.parts.length === 1 ? w.parts[0] : undefined
+  let lists: Val[][]
+  if (only?.t === 'var' && !only.q) {
+    const v = varValue(only, st, ctx)
+    if (!v) return null
+    lists = v.map(x => x.s.trim().split(/\s+/).filter(Boolean).map(s => ({ s, glob: /[*?[]/.test(s) })))
+    if (lists.length === 1 && lists[0]?.length === 1) return null
+  } else {
+    const v = expand(w, st, ctx)
+    if (!v || v.length < 2) return null
+    lists = v.map(x => [x])
+  }
+  if (lists.some(l => l[0]?.glob || l.some(x => x.glob && /[{}]/.test(x.s)))) return null
+  return lists.map(l => l.map(word))
+}
+
+/**
+ * Alle Fassungen einer Wortfolge als fertige Texte (for-Variablen je Wert,
+ * dieselbe Variable überall gleich; eine freie Variable zerfällt an
+ * Leerraum). null, wenn ein Wort unbekannt ist oder ein Glob enthält.
+ */
+function wordVariants(words: Word[], st: State, ctx: Ctx): string[][] | null {
+  const SEP = '\u0001'
+  // Jedes Wort bekommt den Trenner davor: so zerlegt expand ein einzelnes
+  // freies Wort nicht selbst, und die Zählung bleibt je Fassung dieselbe.
+  const parts: Part[] = words.flatMap(w => [{ t: 'lit', v: SEP, q: true } as Part, ...w.parts])
+  const v = expand({ raw: '', parts }, st, ctx)
+  if (!v || v.some(x => x.glob || x.s.split(SEP).length !== words.length + 1)) return null
+  return v.map(x => x.s.split(SEP).slice(1).flatMap((s, i) => {
+    const only = words[i]?.parts.length === 1 ? words[i]?.parts[0] : undefined
+    return only?.t === 'var' && !only.q ? s.trim().split(/\s+/).filter(Boolean) : [s]
+  }))
 }
 
 const one = (w: Word | undefined, st: State, ctx: Ctx): string | null => {
@@ -941,6 +1020,16 @@ function runCmd(cmd: Cmd, st: State, run: Run, words0: Word[] = cmd.words): void
   const words = stripWrappers(words0, st, ctx)
   if (!words.length) return
   const head = one(words[0], st, ctx)
+  if ((head === null || head === '') && words[0]) {
+    // Der Befehl selbst steht in einer Variablen: `C="rm -rf /x"; $C` zerlegt
+    // Bash in Befehl und Argumente, `for c in a b; do $S/tool_$c …` hat
+    // mehrere Fassungen. Jede läuft als eigener Befehl durch die Prüfung.
+    const vs = headVariants(words[0], st, ctx)
+    if (vs) {
+      for (const v of vs) runCmd(cmd, st, run, [...v, ...words.slice(1)])
+      return
+    }
+  }
   if (head === null) {
     const w = words[0]
     if (w && /rm|del|unlink|shred|trash|remove/i.test(w.raw)) {
@@ -1107,6 +1196,10 @@ function runCmd(cmd: Cmd, st: State, run: Run, words0: Word[] = cmd.words): void
   }
   if (name === 'powershell' || name === 'pwsh' || name === 'cmd') {
     const vals = args.map(w => one(w, st, ctx))
+    // In einer for-Schleife (`cmd.exe /c "where $t"`) oder mit Optionen in
+    // einer Variablen: jede Fassung für sich.
+    const vs = vals.includes(null) ? wordVariants(args, st, ctx) : null
+    if (vs) { for (const v of vs) nested(name, v, fork(st), run, cmd); return }
     return nested(name, vals, st, run, cmd)
   }
   const flags = INTERP[name.replace(/[\d.]+$/, '')] ?? INTERP[name]
@@ -1255,11 +1348,17 @@ function shellCmd(name: string, cmd: Cmd, args: Word[], st: State, run: Run): vo
   }
   let i = 0
   let code: string | null | undefined
+  // `bash -n x.sh` prüft nur die Syntax und führt nichts aus. Eine
+  // interaktive Shell (-i) übergeht -n, `+n` und `+o` können es zurücknehmen.
+  let noexec = false
+  let certain = name !== 'su' && name !== 'fish'
   for (; i < args.length; i++) {
     const s = one(args[i], st, ctx)
     if (s === null) break
     if (s === '--') { i++; break }
     if (!s.startsWith('-') && !s.startsWith('+')) break
+    if (/^-[A-Za-z]+$/.test(s)) { if (s.includes('n')) noexec = true; if (s.includes('i')) certain = false }
+    else if (s.startsWith('+') || s === '--interactive') certain = false
     if (/^-[A-Za-z]*c[A-Za-z]*$/.test(s) || s === '--command') {
       code = one(args[i + 1], st, ctx)
       i += 2
@@ -1267,6 +1366,7 @@ function shellCmd(name: string, cmd: Cmd, args: Word[], st: State, run: Run): vo
     }
     if (s === '-o' || s === '-O' || s === '--rcfile' || s === '--init-file') i++
   }
+  if (noexec && certain && args.slice(0, i).every(w => one(w, st, ctx) !== null)) return
   if (code !== undefined) {
     if (code === null) return void out.unknowns.push(`${name} -c mit unbekanntem Inhalt`)
     const inner = fork(st)
