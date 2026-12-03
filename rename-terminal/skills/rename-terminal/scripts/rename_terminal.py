@@ -52,26 +52,24 @@ TITLE_KEYS = "ctrl+alt+shift+f12"
 VK_F11, VK_F12 = 0x7A, 0x7B
 
 # Reihenfolge = Vergabereihenfolge bei "auto": benachbarte Farben kontrastieren.
+# Die 16 Vorgaben aus dem Farbmenü von Windows Terminal.
 PALETTE = [
-    ("blau", "#1565c0"), ("orange", "#ef6c00"), ("grün", "#2e7d32"), ("lila", "#6a1b9a"),
-    ("rot", "#c62828"), ("türkis", "#00838f"), ("gelb", "#f9a825"), ("pink", "#ad1457"),
-    ("braun", "#5d4037"), ("indigo", "#3949ab"), ("limette", "#9e9d24"), ("hellblau", "#0288d1"),
-    ("grau", "#546e7a"), ("dunkelrot", "#8b0000"), ("hellgrün", "#aed581"), ("weiß", "#eceff1"),
+    ("blau", "#1e90ff"), ("orange", "#ff8c00"), ("grün", "#32cd32"), ("lila", "#8a2be2"),
+    ("rot", "#dc143c"), ("türkis", "#00ffff"), ("gelb", "#ffff00"), ("pink", "#c71585"),
+    ("sand", "#d2b48c"), ("schieferblau", "#6a5acd"), ("limette", "#00ff00"), ("hellblau", "#87ceeb"),
+    ("magenta", "#ff00ff"), ("seegrün", "#3cb371"), ("stahlblau", "#4682b4"), ("grau", "#a9a9a9"),
 ]
 ALIASES = {
-    "blue": "blau", "green": "grün", "gruen": "grün", "purple": "lila", "violett": "lila",
-    "red": "rot", "teal": "türkis", "tuerkis": "türkis", "yellow": "gelb", "brown": "braun",
-    "lime": "limette", "lightblue": "hellblau", "grey": "grau", "gray": "grau", "darkred": "dunkelrot",
-    "lightgreen": "hellgrün", "hellgruen": "hellgrün", "white": "weiß", "weiss": "weiß",
+    "dodgerblue": "blau", "blue": "blau", "darkorange": "orange", "limegreen": "grün", "green": "grün",
+    "gruen": "grün", "blueviolet": "lila", "purple": "lila", "violett": "lila", "crimson": "rot",
+    "red": "rot", "cyan": "türkis", "teal": "türkis", "tuerkis": "türkis", "yellow": "gelb",
+    "mediumvioletred": "pink", "tan": "sand", "slateblue": "schieferblau", "lime": "limette",
+    "skyblue": "hellblau", "lightblue": "hellblau", "mediumseagreen": "seegrün", "seegruen": "seegrün",
+    "steelblue": "stahlblau", "darkgray": "grau", "grey": "grau", "gray": "grau",
+    # Namen der früheren Palette
+    "braun": "sand", "brown": "sand", "indigo": "schieferblau", "dunkelrot": "rot", "darkred": "rot",
 }
-# Vorgaben aus dem Farbmenü von Windows Terminal – nur für lesbare Namen beim Auslesen.
-WT_PRESETS = {
-    "#dc143c": "Crimson", "#4682b4": "SteelBlue", "#3cb371": "MediumSeaGreen", "#ff8c00": "DarkOrange",
-    "#c71585": "MediumVioletRed", "#1e90ff": "DodgerBlue", "#32cd32": "LimeGreen", "#ffff00": "Yellow",
-    "#8a2be2": "BlueViolet", "#6a5acd": "SlateBlue", "#00ff00": "Lime", "#d2b48c": "Tan",
-    "#ff00ff": "Magenta", "#00ffff": "Cyan", "#87ceeb": "SkyBlue", "#a9a9a9": "DarkGray",
-}
-NAME_BY_HEX = {**WT_PRESETS, **{hex_: name for name, hex_ in PALETTE}}
+NAME_BY_HEX = {hex_: name for name, hex_ in PALETTE}
 SIMILAR = 150      # Farbabstand (Redmean), unter dem zwei Tabfarben als "dieselbe" gelten
 NO_COLOR = 12      # Tab ≈ Terminalhintergrund → Tab hat keine eigene Farbe
 

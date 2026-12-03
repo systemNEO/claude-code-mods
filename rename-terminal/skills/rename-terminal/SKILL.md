@@ -54,7 +54,7 @@ Der Titel soll sich von den Titeln der anderen Fenster in `windows` unterscheide
 ### 3. Farbe bestimmen
 
 - **Farbe vom Nutzer genannt:** Einfach setzen – das Script lehnt sie ab, wenn sie einer Farbe
-  eines anderen Fensters zu ähnlich ist (z. B. orange neben DarkOrange). Dann dem Nutzer sagen,
+  eines anderen Fensters zu ähnlich ist (z. B. stahlblau neben schieferblau). Dann dem Nutzer sagen,
   welches Fenster sie schon hat, und freie Farben vorschlagen. `--force` nur, wenn der Nutzer die
   doppelte Farbe ausdrücklich will.
 - **Keine Farbe genannt:** Hat das eigene Fenster schon eine Farbe (`own_window.color`), behalte
@@ -63,8 +63,9 @@ Der Titel soll sich von den Titeln der anderen Fenster in `windows` unterscheide
 - Nur Farben aus `free_colors` (oder eigene `#RRGGBB`, die das Script dann prüft).
 - Stehen Fenster in `unknown_colors`, erwähne kurz, dass deren Farbe nicht geprüft werden konnte.
 
-Palette: blau, orange, grün, lila, rot, türkis, gelb, pink, braun, indigo, limette, hellblau,
-grau, dunkelrot, hellgrün, weiß. Beliebige `#RRGGBB`-Werte gehen ebenfalls.
+Palette (die 16 Vorgaben aus dem Farbmenü von Windows Terminal): blau, orange, grün, lila, rot,
+türkis, gelb, pink, sand, schieferblau, limette, hellblau, magenta, seegrün, stahlblau, grau.
+Beliebige `#RRGGBB`-Werte gehen ebenfalls.
 
 ### 4. Setzen
 
@@ -125,7 +126,7 @@ Skill neu aufruft; dann gilt Schritt 3.
   aus und minimiert sie wieder (`SW_SHOWMINNOACTIVE`). Das Vordergrundfenster bleibt dabei gleich.
 - Scheitert das Auslesen trotzdem, gilt die Farbe aus `~/.local/state/rename-terminal/windows.json`,
   sofern sie über diesen Skill gesetzt wurde.
-- „Zu ähnlich“ heißt Redmean-Farbabstand unter 150 (orange ↔ DarkOrange ≈ 70, blau ↔ grün ≈ 330).
+- „Zu ähnlich“ heißt Redmean-Farbabstand unter 150 (stahlblau ↔ schieferblau ≈ 105, sand ↔ grau ≈ 84).
 - Hat ein Fenster mehrere Tabs, trifft es den dort aktiven Tab.
 
 Voraussetzungen: WSL mit Interop (`powershell.exe` aufrufbar), Windows Terminal ≥ 1.21, python3.

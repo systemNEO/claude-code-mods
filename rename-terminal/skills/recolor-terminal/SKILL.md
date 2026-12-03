@@ -39,10 +39,10 @@ Farbe ausdrücklich will.
 
    | Option | Farben |
    | --- | --- |
-   | Blau | blau, hellblau, indigo, türkis |
-   | Grün und Gelb | grün, hellgrün, limette, gelb |
-   | Rot und Warm | rot, dunkelrot, orange, braun |
-   | Lila und Neutral | lila, pink, grau, weiß |
+   | Blau | blau, stahlblau, schieferblau, hellblau |
+   | Grün und Türkis | grün, seegrün, limette, türkis |
+   | Rot und Violett | rot, pink, lila, magenta |
+   | Warm und Neutral | orange, gelb, sand, grau |
 
    Die Beschreibung jeder Option nennt ihre vier Farben und wie viele davon frei sind.
 
@@ -60,15 +60,17 @@ Danach in einem Satz sagen, welche Farbe gesetzt wurde.
 
 ## Farben
 
-| Name | Hex | Name | Hex |
-| --- | --- | --- | --- |
-| blau | `#1565c0` | grün | `#2e7d32` |
-| hellblau | `#0288d1` | hellgrün | `#aed581` |
-| indigo | `#3949ab` | limette | `#9e9d24` |
-| türkis | `#00838f` | gelb | `#f9a825` |
-| rot | `#c62828` | lila | `#6a1b9a` |
-| dunkelrot | `#8b0000` | pink | `#ad1457` |
-| orange | `#ef6c00` | grau | `#546e7a` |
-| braun | `#5d4037` | weiß | `#eceff1` |
+Es sind die 16 Vorgaben aus dem Farbmenü von Windows Terminal; ihre englischen Namen gehen auch.
+
+| Name | Windows Terminal | Hex | Name | Windows Terminal | Hex |
+| --- | --- | --- | --- | --- | --- |
+| blau | DodgerBlue | `#1e90ff` | rot | Crimson | `#dc143c` |
+| stahlblau | SteelBlue | `#4682b4` | pink | MediumVioletRed | `#c71585` |
+| schieferblau | SlateBlue | `#6a5acd` | lila | BlueViolet | `#8a2be2` |
+| hellblau | SkyBlue | `#87ceeb` | magenta | Magenta | `#ff00ff` |
+| grün | LimeGreen | `#32cd32` | orange | DarkOrange | `#ff8c00` |
+| seegrün | MediumSeaGreen | `#3cb371` | gelb | Yellow | `#ffff00` |
+| limette | Lime | `#00ff00` | sand | Tan | `#d2b48c` |
+| türkis | Cyan | `#00ffff` | grau | DarkGray | `#a9a9a9` |
 
 Fehlermeldungen des Scripts: siehe Skill rename-terminal, Abschnitt „Wenn etwas schiefgeht“.

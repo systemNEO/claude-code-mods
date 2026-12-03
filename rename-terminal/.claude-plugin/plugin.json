@@ -1,6 +1,6 @@
 {
   "name": "rename-terminal",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Under WSL, names the Windows Terminal tab of a Claude Code session and gives it a tab color no other tab has; a resumed session gets its title and color back.",
   "author": {
     "name": "systemNEO"

@@ -24,7 +24,7 @@ in at that moment.
 Without a name, Claude takes the session name (set with `/rename`), else the
 topic of the session or the project folder. Without a color, the tab keeps the
 color it has; a tab without one gets a free color. A color that another tab
-already has, or one too close to it (orange next to DarkOrange), is refused,
+already has, or one too close to it (stahlblau next to schieferblau), is refused,
 and Claude tells you which tab has it and which colors are free.
 
 The skill itself is written in German; Claude answers in your language.
@@ -60,18 +60,21 @@ Running sessions pick it up with `/reload-plugins`.
 
 ## Colors
 
-| Name | Hex | Name | Hex |
-| --- | --- | --- | --- |
-| blau | `#1565c0` | gelb | `#f9a825` |
-| orange | `#ef6c00` | pink | `#ad1457` |
-| grün | `#2e7d32` | braun | `#5d4037` |
-| lila | `#6a1b9a` | indigo | `#3949ab` |
-| rot | `#c62828` | limette | `#9e9d24` |
-| türkis | `#00838f` | hellblau | `#0288d1` |
-| grau | `#546e7a` | dunkelrot | `#8b0000` |
-| hellgrün | `#aed581` | weiß | `#eceff1` |
+The palette is the 16 presets from the tab color menu of Windows Terminal.
 
-English names (`blue`, `green`, `red`, …) and any `#RRGGBB` value work too.
+| Name | Windows Terminal | Hex | Name | Windows Terminal | Hex |
+| --- | --- | --- | --- | --- | --- |
+| blau | DodgerBlue | `#1e90ff` | rot | Crimson | `#dc143c` |
+| stahlblau | SteelBlue | `#4682b4` | pink | MediumVioletRed | `#c71585` |
+| schieferblau | SlateBlue | `#6a5acd` | lila | BlueViolet | `#8a2be2` |
+| hellblau | SkyBlue | `#87ceeb` | magenta | Magenta | `#ff00ff` |
+| grün | LimeGreen | `#32cd32` | orange | DarkOrange | `#ff8c00` |
+| seegrün | MediumSeaGreen | `#3cb371` | gelb | Yellow | `#ffff00` |
+| limette | Lime | `#00ff00` | sand | Tan | `#d2b48c` |
+| türkis | Cyan | `#00ffff` | grau | DarkGray | `#a9a9a9` |
+
+The Windows Terminal names (`DodgerBlue`, `Crimson`, …), plain English names
+(`blue`, `green`, `red`, …) and any `#RRGGBB` value work too.
 Two colors count as too similar when their redmean distance is below 150.
 
 ## Side effects
