@@ -19,6 +19,11 @@
       "name": "overwrite-guard",
       "source": "./overwrite-guard",
       "description": "Stops Claude from rewriting whole existing files (Write on an existing file, shell overwrites with >, tee, cp, mv, python/node writes); it uses Edit instead."
+    },
+    {
+      "name": "rename-terminal",
+      "source": "./rename-terminal",
+      "description": "Under WSL, names the Windows Terminal tab of a Claude Code session and gives it a tab color no other tab has; a resumed session gets its title and color back."
     }
   ]
 }
