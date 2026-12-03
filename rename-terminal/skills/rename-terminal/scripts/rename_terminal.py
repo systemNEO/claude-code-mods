@@ -402,6 +402,23 @@ def remember_session(session_id, entry):
     save_json(SESSIONS_FILE, sessions)
 
 
+def design_of_earlier_session(name, own_session_id):
+    """Die Sitzung heißt jetzt `name`: trägt sie selbst ein Design, wird der Name dazu gemerkt.
+    Zurück kommt das jüngste Design einer anderen Sitzung, die so hieß oder deren Tab so hieß."""
+    sessions = load_sessions()
+    own = sessions.get(own_session_id or "")
+    if own and own.get("session_name") != name:
+        remember_session(own_session_id, {**own, "session_name": name})
+    wanted = name.strip().casefold()
+    earlier = [e for s, e in sessions.items() if s != own_session_id
+               and wanted in ((e.get("session_name") or "").casefold(), (e.get("title") or "").casefold())]
+    if not earlier:
+        return None
+    newest = max(earlier, key=lambda e: e.get("updated", ""))
+    return {"title": newest.get("title"), "color": newest.get("color"),
+            "color_name": color_label(newest.get("color"))}
+
+
 def update_settings(color_cmd, title_cmd):
     matches = glob.glob(SETTINGS_GLOB)
     if not matches:
@@ -477,11 +494,19 @@ def main():
     parser.add_argument("--force", action="store_true", help="Farbe auch vergeben, wenn ein anderes Fenster sie hat")
     parser.add_argument("--restore", action="store_true",
                         help="gemerktes Design dieser Sitzung wiederherstellen (für den SessionStart-Hook)")
+    parser.add_argument("--renamed", metavar="NAME",
+                        help="die Sitzung heißt jetzt NAME: gemerktes Design einer früheren Sitzung "
+                             "dieses Namens als JSON ausgeben, nichts ändern")
     args = parser.parse_args()
-    if not (args.title or args.color or args.reset or args.info or args.restore):
-        parser.error("mindestens --title, --color, --reset, --info oder --restore angeben")
+    if not (args.title or args.color or args.reset or args.info or args.restore or args.renamed):
+        parser.error("mindestens --title, --color, --reset, --info, --restore oder --renamed angeben")
 
     session_id = current_session_id(read_hook_input=args.restore)
+    if args.renamed:
+        design = design_of_earlier_session(args.renamed, session_id)
+        if design:
+            print(json.dumps(design, ensure_ascii=False))
+        return
     if args.restore:
         remembered = load_sessions().get(session_id or "")
         if not remembered:
@@ -604,6 +629,8 @@ def main():
         session_entry = {k: entry[k] for k in ("title", "color", "updated") if k in entry}
         if args.restore:  # nur das Geänderte überschreiben, den Rest des Gemerkten behalten
             session_entry = {**remembered, **session_entry}
+        elif session_entry:
+            session_entry["session_name"] = session_names()["custom_title"]
         remember_session(session_id, session_entry)
         if args.restore:
             return  # die Ausgabe eines SessionStart-Hooks landet sonst im Gespräch

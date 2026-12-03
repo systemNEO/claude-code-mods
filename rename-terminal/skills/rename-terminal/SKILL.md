@@ -91,6 +91,14 @@ Wiederherstellen ändert die Farbe nie: Eine Sitzung, die lila war, bleibt lila,
 inzwischen ein anderer Tab lila ist. Geprüft werden die Farben erst wieder, wenn der Nutzer den
 Skill neu aufruft; dann gilt Schritt 3.
 
+Zum Plugin gehören zwei Dinge, die ohne diesen Skill laufen; nenne sie, wenn sie passen:
+
+- `/recolor-terminal [farbe]` setzt nur die Farbe. Ohne Wert öffnet es ein Raster aus 4 × 4
+  Farbblöcken, wählbar per Klick oder Buchstabe. Will der Nutzer eine Farbe aussuchen, ohne eine
+  zu nennen, verweise darauf, statt selbst eine Auswahl zu bauen.
+- Nach `/rename <name>` fragt das Plugin, ob das Design einer früheren Sitzung dieses Namens
+  wiederhergestellt werden soll (`--renamed NAME` liefert es als JSON).
+
 ## Wenn etwas schiefgeht
 
 - `eigenes Terminalfenster nicht gefunden`: einmal wiederholen. Klappt es wieder nicht, läuft die

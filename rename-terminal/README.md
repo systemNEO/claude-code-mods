@@ -17,7 +17,7 @@ in at that moment.
 | `/rename-terminal Helix` | title "Helix", Claude picks the color |
 | `/rename-terminal Helix lila` | title "Helix", color purple, if no other tab has it |
 | `/recolor-terminal lila` | only the color changes, the title stays |
-| `/recolor-terminal` | you pick from 16 colors: first the color family, then the color; taken colors are marked |
+| `/recolor-terminal` | a 4 × 4 grid of color blocks with their names opens; click one or press its letter, Esc cancels; taken colors are marked |
 | "give the terminal another color" | works without the slash command too |
 | "reset the tab" | title and color back to default |
 
@@ -40,8 +40,14 @@ styled.
 Resuming never changes the color: a session that was purple stays purple, even
 if another tab is purple by now. Colors are checked against the other tabs
 only when you run `/rename-terminal` or `/recolor-terminal` again. A color set
-from the tab's context menu is not remembered; set it with `/recolor-terminal`. "Reset the tab" forgets the
-session's design.
+from the tab's context menu is not remembered; set it with `/recolor-terminal`.
+"Reset the tab" forgets the session's design.
+
+### A session name you used before
+
+When you name a session with `/rename <name>` and an earlier session of that
+name (or with that tab title) had a design, the mod asks whether to restore
+it. On yes, the tab gets that title and color.
 
 ## Requirements
 
