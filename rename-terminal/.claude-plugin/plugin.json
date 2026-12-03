@@ -1,0 +1,11 @@
+{
+  "name": "rename-terminal",
+  "version": "0.1.0",
+  "description": "Under WSL, names the Windows Terminal tab of a Claude Code session and gives it a tab color no other tab has; a resumed session gets its title and color back.",
+  "author": {
+    "name": "systemNEO"
+  },
+  "homepage": "https://github.com/systemNEO/claude-code-mods/tree/main/rename-terminal",
+  "repository": "https://github.com/systemNEO/claude-code-mods",
+  "license": "MIT"
+}
