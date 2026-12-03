@@ -16,6 +16,8 @@ in at that moment.
 | `/rename-terminal` | Claude picks title and color itself |
 | `/rename-terminal Helix` | title "Helix", Claude picks the color |
 | `/rename-terminal Helix lila` | title "Helix", color purple, if no other tab has it |
+| `/recolor-terminal lila` | only the color changes, the title stays |
+| `/recolor-terminal` | you pick from 16 colors: first the color family, then the color; taken colors are marked |
 | "give the terminal another color" | works without the slash command too |
 | "reset the tab" | title and color back to default |
 
@@ -37,7 +39,8 @@ styled.
 
 Resuming never changes the color: a session that was purple stays purple, even
 if another tab is purple by now. Colors are checked against the other tabs
-only when you run `/rename-terminal` again. "Reset the tab" forgets the
+only when you run `/rename-terminal` or `/recolor-terminal` again. A color set
+from the tab's context menu is not remembered; set it with `/recolor-terminal`. "Reset the tab" forgets the
 session's design.
 
 ## Requirements
@@ -66,6 +69,7 @@ Running sessions pick it up with `/reload-plugins`.
 | rot | `#c62828` | limette | `#9e9d24` |
 | türkis | `#00838f` | hellblau | `#0288d1` |
 | grau | `#546e7a` | dunkelrot | `#8b0000` |
+| hellgrün | `#aed581` | weiß | `#eceff1` |
 
 English names (`blue`, `green`, `red`, …) and any `#RRGGBB` value work too.
 Two colors count as too similar when their redmean distance is below 150.

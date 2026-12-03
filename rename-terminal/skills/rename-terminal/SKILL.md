@@ -64,7 +64,7 @@ Der Titel soll sich von den Titeln der anderen Fenster in `windows` unterscheide
 - Stehen Fenster in `unknown_colors`, erwähne kurz, dass deren Farbe nicht geprüft werden konnte.
 
 Palette: blau, orange, grün, lila, rot, türkis, gelb, pink, braun, indigo, limette, hellblau,
-grau, dunkelrot. Beliebige `#RRGGBB`-Werte gehen ebenfalls.
+grau, dunkelrot, hellgrün, weiß. Beliebige `#RRGGBB`-Werte gehen ebenfalls.
 
 ### 4. Setzen
 

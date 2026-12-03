@@ -56,12 +56,13 @@ PALETTE = [
     ("blau", "#1565c0"), ("orange", "#ef6c00"), ("grün", "#2e7d32"), ("lila", "#6a1b9a"),
     ("rot", "#c62828"), ("türkis", "#00838f"), ("gelb", "#f9a825"), ("pink", "#ad1457"),
     ("braun", "#5d4037"), ("indigo", "#3949ab"), ("limette", "#9e9d24"), ("hellblau", "#0288d1"),
-    ("grau", "#546e7a"), ("dunkelrot", "#8b0000"),
+    ("grau", "#546e7a"), ("dunkelrot", "#8b0000"), ("hellgrün", "#aed581"), ("weiß", "#eceff1"),
 ]
 ALIASES = {
     "blue": "blau", "green": "grün", "gruen": "grün", "purple": "lila", "violett": "lila",
     "red": "rot", "teal": "türkis", "tuerkis": "türkis", "yellow": "gelb", "brown": "braun",
     "lime": "limette", "lightblue": "hellblau", "grey": "grau", "gray": "grau", "darkred": "dunkelrot",
+    "lightgreen": "hellgrün", "hellgruen": "hellgrün", "white": "weiß", "weiss": "weiß",
 }
 # Vorgaben aus dem Farbmenü von Windows Terminal – nur für lesbare Namen beim Auslesen.
 WT_PRESETS = {
