@@ -17,6 +17,8 @@ const LINK_TO_HOME_PATH = /^\[([^\]]*)\]\((~\/[^)\s]+)\)$/
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/([a-z])(\/.*)?$/
 const FENCE = /^\s*(```|~~~)/
+/** A whole line that is one path: any of the forms above, with no blank in it. */
+const PATH_ALONE = /^\s*((?:~\/|\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/|\\\\wsl(?:\.localhost|\$)\\|[A-Za-z]:[\\/])[^\s`'"()<>[\]]+)\s*$/
 
 function encodedPath(path: string): string {
   return path
@@ -91,17 +93,50 @@ function linkLine(line: string, distro: string, home: string | undefined): strin
     .join('')
 }
 
-/** Every absolute path outside code blocks, code spans and existing links becomes a clickable file:// link. */
+/** A line of a code block that holds one path and nothing else. */
+function isPathLine(line: string, home: string | undefined): boolean {
+  const path = PATH_ALONE.exec(line)?.[1]
+  return path !== undefined && (home !== undefined || !path.startsWith('~/'))
+}
+
+/**
+ * A closed code block holding nothing but paths, one a line, is drawn without its fence: each path a link on a line
+ * of its own (a list, so the lines do not run together). A link cannot be drawn inside a code block.
+ */
+function pathListOf(block: string[], distro: string, home: string | undefined): string[] | undefined {
+  const paths = block.filter(line => line.trim() !== '')
+  if (paths.length === 0 || !paths.every(line => isPathLine(line, home))) {
+    return undefined
+  }
+  return paths.map(line => `- ${linkLine(line.trim(), distro, home)}`)
+}
+
+/**
+ * Every absolute path outside code spans and existing links becomes a clickable file:// link. Code blocks stay as
+ * they are, but one that holds only paths loses its fence so the paths can be links.
+ */
 export function withFileLinks(markdown: string, distro: string, home?: string): string {
-  let insideFence = false
-  return markdown
-    .split('\n')
-    .map(line => {
-      if (FENCE.test(line)) {
-        insideFence = !insideFence
-        return line
-      }
-      return insideFence ? line : linkLine(line, distro, home)
-    })
-    .join('\n')
+  const lines = markdown.split('\n')
+  const out: string[] = []
+  for (let i = 0; i < lines.length; i++) {
+    const open = FENCE.exec(lines[i])
+    if (!open) {
+      out.push(linkLine(lines[i], distro, home))
+      continue
+    }
+    // The closing fence is the next line that starts with the same marker; without one (a reply still being
+    // written) the rest is code and stays untouched.
+    let close = i + 1
+    while (close < lines.length && !lines[close].trimStart().startsWith(open[1])) {
+      close++
+    }
+    if (close === lines.length) {
+      out.push(...lines.slice(i))
+      break
+    }
+    const block = lines.slice(i + 1, close)
+    out.push(...(pathListOf(block, distro, home) ?? lines.slice(i, close + 1)))
+    i = close
+  }
+  return out.join('\n')
 }

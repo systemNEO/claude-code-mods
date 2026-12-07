@@ -25,7 +25,7 @@ uses for it (an image viewer, an editor, Explorer for a folder).
 
 The text you see stays the same; only the path becomes a link. Left alone are:
 
-- code blocks (fenced with ``` or ~~~) and inline code with more than a path in it,
+- code blocks (fenced with ``` or ~~~) and inline code with more than a path in them,
 - links Claude already wrote to anything other than an absolute path (`https://…`, `file://…`),
 - relative paths such as `src/main.ts`.
 
@@ -33,7 +33,10 @@ A path ends at the first blank, so a file name with blanks in it is linked only
 up to that blank. Names without blanks link in full.
 
 A path in backticks on its own (`` `/tmp/x.png` ``) loses the backticks, so it
-can be drawn as a link.
+can be drawn as a link. A code block that holds nothing but paths, one a line,
+loses its fence the same way: each path is drawn as a link on a line of its own
+(a link cannot be drawn inside a code block). A block with a command or any
+other text in it stays a code block.
 
 Only the drawing changes: the stored reply, what Claude sees and what you copy
 with ctrl+o stay as written. The mod reads the distribution's name from

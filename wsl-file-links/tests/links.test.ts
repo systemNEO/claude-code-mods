@@ -15,7 +15,7 @@ test('a Windows drive path becomes a link, with backslashes or slashes', () => {
 test('a Windows drive path stops at a blank and stays untouched in code and addresses', () => {
   expect(withFileLinks('C:\\Users\\you\\a b.pdf', 'Ubuntu')).toBe('[C:\\Users\\you\\a](file:///C:/Users/you/a) b.pdf')
   expect(withFileLinks('`dir C:\\Users`', 'Ubuntu')).toBe('`dir C:\\Users`')
-  expect(withFileLinks('```\nC:\\Users\\x\n```', 'Ubuntu')).toBe('```\nC:\\Users\\x\n```')
+  expect(withFileLinks('```\ndir C:\\Users\\x\n```', 'Ubuntu')).toBe('```\ndir C:\\Users\\x\n```')
   const linked = '[x](file:///C:/Users/you/x.png)'
   expect(withFileLinks(linked, 'Ubuntu')).toBe(linked)
   expect(withFileLinks('file:///C:/Users/you/x.png', 'Ubuntu')).toBe('file:///C:/Users/you/x.png')
@@ -31,7 +31,7 @@ test('a path in the scratchpad becomes a link into WSL', () => {
 
 test('a code span holding only a path loses its backticks, code blocks stay', () => {
   expect(withFileLinks('`/tmp/x.png`', 'Ubuntu')).toBe('[/tmp/x.png](file://///wsl.localhost/Ubuntu/tmp/x.png)')
-  expect(withFileLinks('```\n/tmp/x.png\n```', 'Ubuntu')).toBe('```\n/tmp/x.png\n```')
+  expect(withFileLinks('```\nls /tmp/x.png\n```', 'Ubuntu')).toBe('```\nls /tmp/x.png\n```')
   expect(withFileLinks('`ls /tmp/x`', 'Ubuntu')).toBe('`ls /tmp/x`')
 })
 
@@ -65,4 +65,24 @@ test('a path below the home folder becomes a link once the home folder is known'
   expect(withFileLinks('`ls ~/a`', 'Ubuntu', '/home/u')).toBe('`ls ~/a`')
   expect(withFileLinks('a~/b und x/~/y', 'Ubuntu', '/home/u')).toBe('a~/b und x/~/y')
   expect(withFileLinks('unter ~/tools', 'Ubuntu')).toBe('unter ~/tools')
+})
+
+test('a code block holding only paths loses its fence, each path a link on its own line', () => {
+  expect(withFileLinks('Datei:\n\n```\n/tmp/x.png\n```\n\nEnde', 'Ubuntu')).toBe(
+    'Datei:\n\n- [/tmp/x.png](file://///wsl.localhost/Ubuntu/tmp/x.png)\n\nEnde',
+  )
+  expect(withFileLinks('```text\n  /home/u/a.md\n\nC:\\Users\\x\n~/b/c\n```', 'Ubuntu', '/home/u')).toBe(
+    '- [/home/u/a.md](file://///wsl.localhost/Ubuntu/home/u/a.md)\n- [C:\\Users\\x](file:///C:/Users/x)\n- [~/b/c](file://///wsl.localhost/Ubuntu/home/u/b/c)',
+  )
+})
+
+test('a code block with anything but paths, an open one and an empty one stay as written', () => {
+  const mixed = '```bash\ncd /tmp/a\n/tmp/x.png\n```'
+  expect(withFileLinks(mixed, 'Ubuntu')).toBe(mixed)
+  expect(withFileLinks('```\n/tmp/a b.png\n```', 'Ubuntu')).toBe('```\n/tmp/a b.png\n```')
+  expect(withFileLinks('```\n/tmp/x.png', 'Ubuntu')).toBe('```\n/tmp/x.png')
+  expect(withFileLinks('```\n```', 'Ubuntu')).toBe('```\n```')
+  expect(withFileLinks('```\n~/b/c\n```', 'Ubuntu')).toBe('```\n~/b/c\n```')
+  expect(withFileLinks('~~~\n/tmp/x\n```\n~~~', 'Ubuntu')).toBe('~~~\n/tmp/x\n```\n~~~')
+  expect(withFileLinks('```\nhttps://example.com/tmp/x\n```', 'Ubuntu')).toBe('```\nhttps://example.com/tmp/x\n```')
 })
