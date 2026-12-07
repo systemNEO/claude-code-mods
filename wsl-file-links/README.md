@@ -23,7 +23,8 @@ uses for it (an image viewer, an editor, Explorer for a folder).
 | a path below your home folder, `~/tools/models/` | `file://///wsl.localhost/<distro>/home/you/tools/models/` |
 | a link to a path, `[Screenshot](/tmp/…/shot.png)` | the same `file://` address; the text `Screenshot` stays |
 
-The text you see stays the same; only the path becomes a link. Left alone are:
+The path keeps its wording and is drawn as code, so it stands out in color; a
+link that Claude wrote with its own text keeps that text as it is. Left alone are:
 
 - code blocks (fenced with ``` or ~~~) and inline code with more than a path in them,
 - links Claude already wrote to anything other than an absolute path (`https://…`, `file://…`),
@@ -32,9 +33,9 @@ The text you see stays the same; only the path becomes a link. Left alone are:
 A path ends at the first blank, so a file name with blanks in it is linked only
 up to that blank. Names without blanks link in full.
 
-A path in backticks on its own (`` `/tmp/x.png` ``) loses the backticks, so it
-can be drawn as a link. A code block that holds nothing but paths, one a line,
-loses its fence the same way: each path is drawn as a link on a line of its own
+A path in backticks on its own (`` `/tmp/x.png` ``) becomes a link just the same.
+A code block that holds nothing but paths, one a line,
+loses its fence: each path is drawn as a link on a line of its own
 (a link cannot be drawn inside a code block). A block with a command or any
 other text in it stays a code block.
 

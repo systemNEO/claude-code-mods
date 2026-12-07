@@ -75,19 +75,19 @@ function linkLine(line: string, distro: string, home: string | undefined): strin
             return match
           }
           const [path, trailing] = splitTrailing(match)
-          return `[${path}](${fileUrlOf(belowHome(path, home), distro)})${trailing}`
+          return `[\`${path}\`](${fileUrlOf(belowHome(path, home), distro)})${trailing}`
         })
         .replace(LINUX_PATH, match => {
           const [path, trailing] = splitTrailing(match)
-          return `[${path}](${fileUrlOf(path, distro)})${trailing}`
+          return `[\`${path}\`](${fileUrlOf(path, distro)})${trailing}`
         })
         .replace(UNC_PATH, match => {
           const [path, trailing] = splitTrailing(match)
-          return `[${path}](${uncToUrl(path)})${trailing}`
+          return `[\`${path}\`](${uncToUrl(path)})${trailing}`
         })
         .replace(WINDOWS_PATH, match => {
           const [path, trailing] = splitTrailing(match)
-          return `[${path}](${windowsUrlOf(path)})${trailing}`
+          return `[\`${path}\`](${windowsUrlOf(path)})${trailing}`
         })
     })
     .join('')
