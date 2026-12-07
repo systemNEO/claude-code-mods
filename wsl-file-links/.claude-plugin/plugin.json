@@ -1,6 +1,6 @@
 {
   "name": "wsl-file-links",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Under WSL, absolute paths in Claude's replies become clickable file:// links that Windows opens (files and folders).",
   "author": {
     "name": "systemNEO"

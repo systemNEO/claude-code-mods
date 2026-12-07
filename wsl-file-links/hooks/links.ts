@@ -31,11 +31,11 @@ export function fileUrlOf(linuxPath: string, distro: string): string {
   if (drive) {
     return `file:///${drive[1].toUpperCase()}:${encodedPath(drive[2] ?? '/')}`
   }
-  return `file://wsl.localhost/${encodeURIComponent(distro)}${encodedPath(linuxPath)}`
+  return `file://///wsl.localhost/${encodeURIComponent(distro)}${encodedPath(linuxPath)}`
 }
 
 function uncToUrl(unc: string): string {
-  return `file:${unc.replace(/\\/g, '/').replace(/^\/\//, '////').split('/').map((s, i) => (i < 4 ? s : encodeURIComponent(s))).join('/')}`
+  return `file:${unc.replace(/\\/g, '/').replace(/^\/\//, '/////').split('/').map((s, i) => (i < 4 ? s : encodeURIComponent(s))).join('/')}`
 }
 
 /** The file:// address of a Windows drive path, C:\Users\you or C:/Users/you. */
