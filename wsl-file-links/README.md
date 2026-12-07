@@ -20,6 +20,7 @@ uses for it (an image viewer, an editor, Explorer for a folder).
 | `/mnt/c/Users/you/Videos/` | `file:///C:/Users/you/Videos/` |
 | `\\wsl.localhost\<distro>\…` (a UNC path) | `file:////wsl.localhost/<distro>/…` |
 | a Windows path, `C:\Users\you\report.pdf` or `C:/Users/you/` | `file:///C:/Users/you/report.pdf` |
+| a path below your home folder, `~/tools/models/` | `file://wsl.localhost/<distro>/home/you/tools/models/` |
 | a link to a path, `[Screenshot](/tmp/…/shot.png)` | the same `file://` address; the text `Screenshot` stays |
 
 The text you see stays the same; only the path becomes a link. Left alone are:

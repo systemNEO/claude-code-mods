@@ -5,11 +5,15 @@ const UNC_PATH = /(\\\\wsl(?:\.localhost|\$)\\[^\s`'"()<>[\]]+)/g
 /** An inline code span holding nothing but such a path loses its backticks, so the link can be drawn. */
 /** Windows drive paths: C:\Users\... or C:/Users/..., a single drive letter that is not the end of a word or address. */
 const WINDOWS_PATH = /(?<![\w:/.\]\\])([A-Za-z]:[\\/][^\s`'"()<>[\]]+)/g
-const CODE_SPAN_WITH_PATH = /`((?:\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/|\\\\wsl(?:\.localhost|\$)\\|[A-Za-z]:[\\/])[^`\s]+)`/g
+const CODE_SPAN_WITH_PATH = /`((?:~\/|\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/|\\\\wsl(?:\.localhost|\$)\\|[A-Za-z]:[\\/])[^`\s]+)`/g
 /** A Markdown link whose target is an absolute Linux path: the text stays, the target becomes file://. */
 const LINK_TO_LINUX_PATH = /^\[([^\]]*)\]\((\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/[^)\s]+)\)$/
 /** A Markdown link whose target is a Windows drive path. */
 const LINK_TO_WINDOWS_PATH = /^\[([^\]]*)\]\(([A-Za-z]:[\\/][^)\s]+)\)$/
+/** Paths below the home folder as the shell writes them: ~/tools/models. Linked only when the home folder is known. */
+const HOME_PATH = /(?<![\w:/.\]~])(~\/[^\s`'"()<>[\]]+)/g
+/** A Markdown link whose target is such a path. */
+const LINK_TO_HOME_PATH = /^\[([^\]]*)\]\((~\/[^)\s]+)\)$/
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/([a-z])(\/.*)?$/
 const FENCE = /^\s*(```|~~~)/
@@ -45,7 +49,12 @@ function splitTrailing(text: string): [string, string] {
   return [text.slice(0, text.length - trailing.length), trailing]
 }
 
-function linkLine(line: string, distro: string): string {
+/** The Linux path a `~/…` path stands for. */
+function belowHome(path: string, home: string): string {
+  return `${home.replace(/\/+$/, '')}${path.slice(1)}`
+}
+
+function linkLine(line: string, distro: string, home: string | undefined): string {
   const withoutCode = line.replace(CODE_SPAN_WITH_PATH, '$1')
   const parts = withoutCode.split(/(\[[^\]]*\]\([^)]*\)|`[^`]*`)/)
   return parts
@@ -54,8 +63,18 @@ function linkLine(line: string, distro: string): string {
         return part
           .replace(LINK_TO_LINUX_PATH, (_, text, path) => `[${text}](${fileUrlOf(path, distro)})`)
           .replace(LINK_TO_WINDOWS_PATH, (_, text, path) => `[${text}](${windowsUrlOf(path)})`)
+          .replace(LINK_TO_HOME_PATH, (whole, text, path) =>
+            home === undefined ? whole : `[${text}](${fileUrlOf(belowHome(path, home), distro)})`,
+          )
       }
       return part
+        .replace(HOME_PATH, match => {
+          if (home === undefined) {
+            return match
+          }
+          const [path, trailing] = splitTrailing(match)
+          return `[${path}](${fileUrlOf(belowHome(path, home), distro)})${trailing}`
+        })
         .replace(LINUX_PATH, match => {
           const [path, trailing] = splitTrailing(match)
           return `[${path}](${fileUrlOf(path, distro)})${trailing}`
@@ -73,7 +92,7 @@ function linkLine(line: string, distro: string): string {
 }
 
 /** Every absolute path outside code blocks, code spans and existing links becomes a clickable file:// link. */
-export function withFileLinks(markdown: string, distro: string): string {
+export function withFileLinks(markdown: string, distro: string, home?: string): string {
   let insideFence = false
   return markdown
     .split('\n')
@@ -82,7 +101,7 @@ export function withFileLinks(markdown: string, distro: string): string {
         insideFence = !insideFence
         return line
       }
-      return insideFence ? line : linkLine(line, distro)
+      return insideFence ? line : linkLine(line, distro, home)
     })
     .join('\n')
 }

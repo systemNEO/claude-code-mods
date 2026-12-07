@@ -55,3 +55,14 @@ test('Windows drives and UNC paths', () => {
     '[\\\\wsl.localhost\\Ubuntu\\tmp\\x.png](file:////wsl.localhost/Ubuntu/tmp/x.png)',
   )
 })
+
+test('a path below the home folder becomes a link once the home folder is known', () => {
+  expect(withFileLinks('unter ~/tools/models/x/.', 'Ubuntu', '/home/u')).toBe(
+    'unter [~/tools/models/x/](file://wsl.localhost/Ubuntu/home/u/tools/models/x/).',
+  )
+  expect(withFileLinks('`~/a/b.png`', 'Ubuntu', '/home/u/')).toBe('[~/a/b.png](file://wsl.localhost/Ubuntu/home/u/a/b.png)')
+  expect(withFileLinks('[Bild](~/a/b.png)', 'Ubuntu', '/home/u')).toBe('[Bild](file://wsl.localhost/Ubuntu/home/u/a/b.png)')
+  expect(withFileLinks('`ls ~/a`', 'Ubuntu', '/home/u')).toBe('`ls ~/a`')
+  expect(withFileLinks('a~/b und x/~/y', 'Ubuntu', '/home/u')).toBe('a~/b und x/~/y')
+  expect(withFileLinks('unter ~/tools', 'Ubuntu')).toBe('unter ~/tools')
+})
