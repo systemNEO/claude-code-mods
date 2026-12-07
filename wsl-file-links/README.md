@@ -40,6 +40,12 @@ with ctrl+o stay as written. The mod reads the distribution's name from
 `WSL_DISTRO_NAME` when a session starts. Outside WSL (native Linux, macOS,
 Windows) that variable is unset and the mod does nothing.
 
+Claude Code draws a link as its text alone only in a terminal it knows to follow
+links; in any other it writes the whole address behind the text. It knows Windows
+Terminal by `WT_SESSION`, which is often missing inside WSL. So under WSL the mod
+sets `FORCE_HYPERLINK=1` when a session starts, unless you set that variable
+yourself (`FORCE_HYPERLINK=0` keeps the address visible).
+
 ## Installation
 
 In the WSL terminal where you run Claude Code:
