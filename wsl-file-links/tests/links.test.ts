@@ -1,5 +1,5 @@
 import { expect, test } from 'claude-code/testing'
-import { fileUrlOf, windowsUrlOf, withFileLinks } from '../hooks/links'
+import { fileUrlOf, windowsFileUrlOf, windowsUrlOf, withFileLinks, withWindowsLinks } from '../hooks/links'
 
 test('a Windows drive path becomes a link, with backslashes or slashes', () => {
   expect(windowsUrlOf('c:\\Users\\you\\Übersicht.pdf')).toBe('file:///C:/Users/you/%C3%9Cbersicht.pdf')
@@ -85,4 +85,26 @@ test('a code block with anything but paths, an open one and an empty one stay as
   expect(withFileLinks('```\n~/b/c\n```', 'Ubuntu')).toBe('```\n~/b/c\n```')
   expect(withFileLinks('~~~\n/tmp/x\n```\n~~~', 'Ubuntu')).toBe('~~~\n/tmp/x\n```\n~~~')
   expect(withFileLinks('```\nhttps://example.com/tmp/x\n```', 'Ubuntu')).toBe('```\nhttps://example.com/tmp/x\n```')
+})
+
+test('a file:// address of a Linux path points into WSL, in text and in a drawn tree', () => {
+  expect(windowsFileUrlOf('file:///home/u/docs/kapitel-1.png', 'Ubuntu')).toBe('file://///wsl.localhost/Ubuntu/home/u/docs/kapitel-1.png')
+  expect(windowsFileUrlOf('file:///home/u/a%20b.png', 'Ubuntu')).toBe('file://///wsl.localhost/Ubuntu/home/u/a%20b.png')
+  expect(windowsFileUrlOf('file:///mnt/c/Users/you/x.png', 'Ubuntu')).toBe('file:///C:/Users/you/x.png')
+  expect(windowsFileUrlOf('file://///wsl.localhost/Ubuntu/home/u/x.png', 'Ubuntu')).toBe(undefined)
+  expect(windowsFileUrlOf('file:///C:/Users/you/x.png', 'Ubuntu')).toBe(undefined)
+  expect(windowsFileUrlOf('https://example.com/home/x', 'Ubuntu')).toBe(undefined)
+
+  expect(withFileLinks('[Bild](file:///home/u/x.png)', 'Ubuntu')).toBe('[Bild](file://///wsl.localhost/Ubuntu/home/u/x.png)')
+  expect(withFileLinks('siehe file:///home/u/x.png.', 'Ubuntu')).toBe(
+    'siehe [`file:///home/u/x.png`](file://///wsl.localhost/Ubuntu/home/u/x.png).',
+  )
+
+  const tree = { type: 'Box', children: ['a', { type: 'Link', props: { href: 'file:///home/u/x.png', label: 'x.png' } }] }
+  expect(withWindowsLinks(tree, 'Ubuntu')).toEqual({
+    type: 'Box',
+    children: ['a', { type: 'Link', props: { href: 'file://///wsl.localhost/Ubuntu/home/u/x.png', label: 'x.png' } }],
+  })
+  const other = { type: 'Box', children: [{ type: 'Link', props: { href: 'https://example.com' } }] }
+  expect(withWindowsLinks(other, 'Ubuntu')).toBe(other)
 })

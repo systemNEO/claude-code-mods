@@ -1,5 +1,5 @@
 import type { Register } from 'claude-code'
-import { withFileLinks } from './links'
+import { withFileLinks, withWindowsLinks } from './links'
 
 export const register: Register = on => {
   let distro: string | undefined
@@ -24,4 +24,13 @@ export const register: Register = on => {
     const text = withFileLinks(e.props.text, distro, home)
     return text === e.props.text ? next(e) : next({ ...e, props: { ...e.props, text } })
   })
+
+  // Tool rows and their results (a sent file's card, a file a tool names) draw links of their own, written as
+  // file:///home/…, which Windows cannot open. The row stays as drawn; only such a link's address changes.
+  for (const component of ['ToolUse', 'ToolResult'] as const) {
+    on('ui.render', { component }, async ($, e, next) => {
+      const tree = await next(e)
+      return distro === undefined ? tree : withWindowsLinks(tree, distro)
+    })
+  }
 }

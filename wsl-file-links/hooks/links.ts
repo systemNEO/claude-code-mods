@@ -14,6 +14,10 @@ const LINK_TO_WINDOWS_PATH = /^\[([^\]]*)\]\(([A-Za-z]:[\\/][^)\s]+)\)$/
 const HOME_PATH = /(?<![\w:/.\]~])(~\/[^\s`'"()<>[\]]+)/g
 /** A Markdown link whose target is such a path. */
 const LINK_TO_HOME_PATH = /^\[([^\]]*)\]\((~\/[^)\s]+)\)$/
+/** A Markdown link whose target is a file:// address: rewritten only when it names a Linux path. */
+const LINK_TO_FILE_URL = /^\[([^\]]*)\]\((file:\/\/[^)\s]+)\)$/
+/** A file:// address of a Linux path written out in the text: file:///home/you/x.png. */
+const BARE_LINUX_FILE_URL = /(?<![\w`])(file:\/\/\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/[^\s`'"()<>[\]]+)/g
 const TRAILING_PUNCTUATION = /[.,;:!?]+$/
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/([a-z])(\/.*)?$/
 const FENCE = /^\s*(```|~~~)/
@@ -65,11 +69,20 @@ function linkLine(line: string, distro: string, home: string | undefined): strin
         return part
           .replace(LINK_TO_LINUX_PATH, (_, text, path) => `[${text}](${fileUrlOf(path, distro)})`)
           .replace(LINK_TO_WINDOWS_PATH, (_, text, path) => `[${text}](${windowsUrlOf(path)})`)
+          .replace(LINK_TO_FILE_URL, (whole, text, url) => {
+            const target = windowsFileUrlOf(url, distro)
+            return target === undefined ? whole : `[${text}](${target})`
+          })
           .replace(LINK_TO_HOME_PATH, (whole, text, path) =>
             home === undefined ? whole : `[${text}](${fileUrlOf(belowHome(path, home), distro)})`,
           )
       }
       return part
+        .replace(BARE_LINUX_FILE_URL, match => {
+          const [url, trailing] = splitTrailing(match)
+          const target = windowsFileUrlOf(url, distro)
+          return target === undefined ? match : `[\`${url}\`](${target})${trailing}`
+        })
         .replace(HOME_PATH, match => {
           if (home === undefined) {
             return match
@@ -139,4 +152,55 @@ export function withFileLinks(markdown: string, distro: string, home?: string): 
     i = close
   }
   return out.join('\n')
+}
+
+/** A file:// address that names a Linux path with no distribution in it: file:///home/you/x.png. */
+const LINUX_FILE_URL = /^file:\/\/(?:localhost)?(\/(?:home|tmp|mnt|usr|etc|opt|var|srv|root)\/.*)$/
+
+/**
+ * The address Windows opens for a `file://` address of a Linux path, as tool rows and file cards write it
+ * (`file:///home/you/x.png`). Undefined for every other address: one into WSL, a Windows drive, `https://`.
+ */
+export function windowsFileUrlOf(url: string, distro: string): string | undefined {
+  const path = LINUX_FILE_URL.exec(url)?.[1]
+  if (path === undefined) {
+    return undefined
+  }
+  const decoded = path
+    .split('/')
+    .map(segment => {
+      try {
+        return decodeURIComponent(segment)
+      } catch {
+        return segment
+      }
+    })
+    .join('/')
+  return fileUrlOf(decoded, distro)
+}
+
+type LinkTree = string | { type: string; props?: { href?: unknown }; children?: LinkTree[] }
+
+/**
+ * A drawn tree with every Link to a Linux `file://` address pointed at the address Windows opens. The tree is
+ * handed back as it came when no link changes.
+ */
+export function withWindowsLinks<T>(tree: T, distro: string): T {
+  const walk = (node: LinkTree): LinkTree => {
+    if (typeof node !== 'object' || node === null) {
+      return node
+    }
+    const children = node.children?.map(walk)
+    const sameChildren = children === undefined || children.every((child, i) => child === node.children![i])
+    const href = node.type === 'Link' && typeof node.props?.href === 'string' ? windowsFileUrlOf(node.props.href, distro) : undefined
+    if (href === undefined && sameChildren) {
+      return node
+    }
+    return {
+      ...node,
+      ...(href !== undefined && { props: { ...node.props, href } }),
+      ...(children !== undefined && { children }),
+    }
+  }
+  return walk(tree as LinkTree) as T
 }

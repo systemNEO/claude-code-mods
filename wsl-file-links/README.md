@@ -22,12 +22,13 @@ uses for it (an image viewer, an editor, Explorer for a folder).
 | a Windows path, `C:\Users\you\report.pdf` or `C:/Users/you/` | `file:///C:/Users/you/report.pdf` |
 | a path below your home folder, `~/tools/models/` | `file://///wsl.localhost/<distro>/home/you/tools/models/` |
 | a link to a path, `[Screenshot](/tmp/…/shot.png)` | the same `file://` address; the text `Screenshot` stays |
+| a `file://` address of a Linux path, `file:///home/you/x.png`, in a reply or in a tool row (a sent file's card) | `file://///wsl.localhost/<distro>/home/you/x.png` |
 
 The path keeps its wording and is drawn as code, so it stands out in color; a
 link that Claude wrote with its own text keeps that text as it is. Left alone are:
 
 - code blocks (fenced with ``` or ~~~) and inline code with more than a path in them,
-- links Claude already wrote to anything other than an absolute path (`https://…`, `file://…`),
+- links Claude already wrote to anything other than an absolute path (`https://…`, a `file://` address Windows can open),
 - relative paths such as `src/main.ts`.
 
 A path ends at the first blank, so a file name with blanks in it is linked only
